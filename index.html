@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Месяц математического волшебства</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: праздничный, волшебный, но рабочий экран тренера на уроке
+IDEA: звёздная карта дома — четыре созвездия-дома соревнуются за баллы
+PICTURE: рейтинг домов крупными «башнями» баллов на ночном небе
+COLOUR and TYPE: ночной индиго, золото; Cormorant для заголовков, Manrope для текста
+LAYOUT: шапка, рейтинг домов, затем ученики слева и инструменты справа
+*/
+:root{
+  --bg:#0d1030;--bg2:#151a45;--card:#1b2155;--line:#2b3270;
+  --ink:#f3f1ff;--muted:#b0b3e0;--gold:#ffd166;
+  --h1:#ef6461;--h2:#4cc9f0;--h3:#80ed99;--h4:#c77dff;
+}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{font:16px/1.5 Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip;min-height:100vh;
+  background-image:radial-gradient(1px 1px at 10% 20%,#fff8 50%,transparent),radial-gradient(1px 1px at 70% 10%,#fff6 50%,transparent),
+  radial-gradient(1.5px 1.5px at 40% 60%,#fff5 50%,transparent),radial-gradient(1px 1px at 85% 45%,#fff7 50%,transparent),
+  radial-gradient(1px 1px at 25% 85%,#fff5 50%,transparent),radial-gradient(1.5px 1.5px at 60% 30%,#ffd16688 50%,transparent),
+  linear-gradient(180deg,#0d1030,#141a4a 60%,#0d1030);background-attachment:fixed}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px) 40px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:22px 0 10px}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(30px,4.6vw,50px);line-height:1.05;text-wrap:balance}
+h1 span{color:var(--gold)}
+.sub{color:var(--muted);margin-top:6px}
+h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.lang{display:flex;background:var(--card);border-radius:12px;padding:4px;gap:4px}
+.lang button{background:transparent;color:var(--muted);min-height:38px}
+.lang button.on{background:var(--gold);color:#1b1b1b}
+.houses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0 34px}
+.house{background:var(--card);border-radius:18px;padding:18px;position:relative;overflow:hidden;border:1px solid var(--line)}
+.house .name{font-weight:800;font-size:17px}
+.house .pts{font-size:clamp(34px,4vw,48px);font-weight:800;line-height:1.1;margin:6px 0 10px}
+.house .bar{height:10px;border-radius:6px;background:#ffffff14;overflow:hidden}
+.house .bar i{display:block;height:100%;border-radius:6px;transition:width .5s}
+.house .crown{position:absolute;top:14px;right:16px;color:var(--gold);font-weight:800;font-size:13px}
+.house .count{color:var(--muted);font-size:14px;margin-top:8px}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.add{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px}
+.add input{flex:1 1 180px}
+.gold{background:var(--gold);color:#1b1b1b}
+.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--bg2);border-radius:12px;padding:8px 10px}
+.row .rank{color:var(--muted);font-weight:800;text-align:right}
+.row .who{overflow:hidden}
+.row .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .who small{font-size:13px;font-weight:600}
+.row .score{font-weight:800;font-size:20px;min-width:44px;text-align:right}
+.btns{display:flex;gap:6px}
+.btns button{min-width:44px;padding:0 10px;background:#ffffff12;color:var(--ink)}
+.btns button.plus{background:#ffd16626;color:var(--gold)}
+.btns button.del{color:var(--muted);background:transparent}
+.empty{color:var(--muted);padding:18px 4px}
+.note{color:var(--muted);font-size:13px;margin-top:12px}
+.side{display:flex;flex-direction:column;gap:22px}
+.pick{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(30px,3.4vw,42px);text-align:center;min-height:64px;display:flex;align-items:center;justify-content:center;line-height:1.1;margin:4px 0 14px}
+.pick small{display:block;font-family:Manrope,sans-serif;font-size:14px;font-weight:600}
+.timer{font-size:clamp(48px,6vw,68px);font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:4px 0 14px}
+.timer.done{color:var(--h1)}
+.row3{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.full{width:100%}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
+.modal.on{display:flex}
+.modal .box{background:var(--card);border-radius:18px;padding:24px;max-width:380px;width:100%;text-align:center}
+.modal p{margin-bottom:16px;font-weight:600}
+.danger{background:var(--h1);color:#fff}
+footer{color:var(--muted);font-size:13px;margin-top:30px;text-align:center}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.houses{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) auto}.row .rank{display:none}.btns{grid-column:1/-1}.btns button{flex:1}}
+@media(prefers-reduced-motion:reduce){.house .bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 data-t="title">Месяц <span>математического</span> волшебства</h1>
+      <p class="sub" data-t="sub">Декабрь · 4–6 классы · экран тренера</p>
+    </div>
+    <div class="lang" role="group" aria-label="Язык">
+      <button id="lru" class="on" type="button">RU</button>
+      <button id="lkz" type="button">KZ</button>
+    </div>
+  </header>
+
+  <section class="houses" id="houses" aria-live="polite"></section>
+
+  <div class="main">
+    <section class="panel">
+      <h2 data-t="students">Ученики</h2>
+      <form class="add" id="addForm">
+        <input id="nm" maxlength="40" autocomplete="off" required>
+        <select id="hs"></select>
+        <button class="gold" type="submit" data-t="add">Добавить</button>
+      </form>
+      <div class="list" id="list"></div>
+      <p class="note" id="note"></p>
+    </section>
+
+    <aside class="side">
+      <section class="panel">
+        <h2 data-t="who">Кто отвечает?</h2>
+        <div class="pick" id="pick">—</div>
+        <button class="gold full" id="pickBtn" type="button" data-t="choose">Выбрать ученика</button>
+      </section>
+      <section class="panel">
+        <h2 data-t="timer">Таймер задания</h2>
+        <div class="timer" id="tm">10:00</div>
+        <div class="row3">
+          <button class="gold" id="tStart" type="button" data-t="start">Старт</button>
+          <button class="ghost" id="tReset" type="button" data-t="reset">Сброс</button>
+        </div>
+      </section>
+      <button class="ghost" id="clearBtn" type="button" data-t="clear">Очистить список</button>
+    </aside>
+  </div>
+
+  <footer data-t="foot">Список и баллы сохраняются только в этом браузере. Сначала показан пример — замените его своими учениками.</footer>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="box">
+    <p data-t="sure">Удалить всех учеников и баллы?</p>
+    <div class="row3">
+      <button class="danger" id="yes" type="button" data-t="yes">Да, удалить</button>
+      <button class="ghost" id="no" type="button" data-t="no">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const T={
+  ru:{title:'Месяц <span>математического</span> волшебства',sub:'Декабрь · 4–6 классы · экран тренера',students:'Ученики',add:'Добавить',
+      who:'Кто отвечает?',choose:'Выбрать ученика',timer:'Таймер задания',start:'Старт',pause:'Пауза',reset:'Сброс',clear:'Очистить список',
+      foot:'Список и баллы сохраняются только в этом браузере. Сначала показан пример — замените его своими учениками.',
+      sure:'Удалить всех учеников и баллы?',yes:'Да, удалить',no:'Отмена',ph:'Имя ученика',empty:'Добавьте первого ученика выше.',
+      lead:'Лидер',pts:'баллов',kids:'учеников',done:'Время вышло!',sample:'Это пример списка.',houses:['Дом Пифагора','Дом Евклида','Дом Архимеда','Дом аль-Фараби'],del:'Удалить'},
+  kz:{title:'<span>Математикалық</span> сиқыр айы',sub:'Желтоқсан · 4–6 сыныптар · тренер экраны',students:'Оқушылар',add:'Қосу',
+      who:'Кім жауап береді?',choose:'Оқушыны таңдау',timer:'Тапсырма таймері',start:'Бастау',pause:'Кідірту',reset:'Қайта бастау',clear:'Тізімді тазалау',
+      foot:'Тізім мен ұпайлар тек осы браузерде сақталады. Алдымен мысал көрсетілген — оны өз оқушыларыңызбен ауыстырыңыз.',
+      sure:'Барлық оқушы мен ұпайды өшіреміз бе?',yes:'Иә, өшіру',no:'Бас тарту',ph:'Оқушының аты',empty:'Жоғарыда алғашқы оқушыны қосыңыз.',
+      lead:'Көшбасшы',pts:'ұпай',kids:'оқушы',done:'Уақыт бітті!',sample:'Бұл мысал тізім.',houses:['Пифагор үйі','Евклид үйі','Архимед үйі','Әл-Фараби үйі'],del:'Өшіру'}
+};
+const COL=['var(--h1)','var(--h2)','var(--h3)','var(--h4)'];
+const SAMPLE=[['Айша',0,12],['Нұрсұлтан',1,9],['Алихан',2,15],['Дана',3,7],['Мирас',0,5],['Томирис',1,11],['Ерасыл',2,6],['Амина',3,13]];
+const KEY='mm-wizard-v1';
+let lang='ru',sample=true,students=[];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(d){students=d.students||[];sample=!!d.sample;lang=d.lang||'ru';return;}}catch(e){}
+  students=SAMPLE.map(([n,h,p],i)=>({id:i+1,n,h,p}));sample=true;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({students,sample,lang}))}catch(e){}}
+
+function render(){
+  const t=T[lang];
+  document.documentElement.lang=lang==='kz'?'kk':'ru';
+  document.querySelectorAll('[data-t]').forEach(el=>{const k=el.dataset.t;if(k==='title')el.innerHTML=t.title;else if(t[k])el.textContent=t[k];});
+  $('tStart').textContent=running?t.pause:t.start;
+  $('nm').placeholder=t.ph;
+  $('lru').classList.toggle('on',lang==='ru');$('lkz').classList.toggle('on',lang==='kz');
+  $('hs').innerHTML=t.houses.map((h,i)=>`<option value="${i}">${h}</option>`).join('');
+
+  const tot=[0,0,0,0],cnt=[0,0,0,0];
+  students.forEach(s=>{tot[s.h]+=s.p;cnt[s.h]++;});
+  const max=Math.max(1,...tot),best=Math.max(...tot);
+  $('houses').innerHTML=t.houses.map((h,i)=>`
+    <div class="house" style="border-top:4px solid ${COL[i]}">
+      ${tot[i]===best&&best>0?`<span class="crown">★ ${t.lead}</span>`:''}
+      <div class="name" style="color:${COL[i]}">${h}</div>
+      <div class="pts">${tot[i]}</div>
+      <div class="bar"><i style="width:${tot[i]/max*100}%;background:${COL[i]}"></i></div>
+      <div class="count">${cnt[i]} ${t.kids}</div>
+    </div>`).join('');
+
+  const sorted=[...students].sort((a,b)=>b.p-a.p);
+  $('list').innerHTML=sorted.length?sorted.map((s,i)=>`
+    <div class="row">
+      <span class="rank">${i+1}</span>
+      <div class="who"><b>${esc(s.n)}</b><small style="color:${COL[s.h]}">${t.houses[s.h]}</small></div>
+      <span class="score">${s.p}</span>
+      <div class="btns">
+        <button type="button" data-a="m" data-id="${s.id}" aria-label="−1">−1</button>
+        <button type="button" class="plus" data-a="p1" data-id="${s.id}">+1</button>
+        <button type="button" class="plus" data-a="p5" data-id="${s.id}">+5</button>
+        <button type="button" class="del" data-a="d" data-id="${s.id}" aria-label="${t.del}">✕</button>
+      </div>
+    </div>`).join(''):`<div class="empty">${t.empty}</div>`;
+  $('note').textContent=sample?t.sample:'';
+}
+
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const s=students.find(x=>x.id===+b.dataset.id);if(!s)return;
+  const a=b.dataset.a;
+  if(a==='m')s.p=Math.max(0,s.p-1);else if(a==='p1')s.p+=1;else if(a==='p5')s.p+=5;
+  else if(a==='d')students=students.filter(x=>x!==s);
+  save();render();
+});
+$('addForm').addEventListener('submit',e=>{
+  e.preventDefault();const n=$('nm').value.trim();if(!n)return;
+  if(sample){students=[];sample=false;}
+  students.push({id:Date.now(),n,h:+$('hs').value,p:0});
+  $('nm').value='';$('nm').focus();save();render();
+});
+$('lru').onclick=()=>{lang='ru';save();render();};
+$('lkz').onclick=()=>{lang='kz';save();render();};
+$('clearBtn').onclick=()=>$('modal').classList.add('on');
+$('no').onclick=()=>$('modal').classList.remove('on');
+$('yes').onclick=()=>{students=[];sample=false;save();$('modal').classList.remove('on');$('pick').textContent='—';render();};
+
+let spin=null;
+$('pickBtn').onclick=()=>{
+  if(!students.length||spin)return;
+  let k=0;const steps=14;
+  spin=setInterval(()=>{
+    const s=students[Math.floor(Math.random()*students.length)];
+    $('pick').innerHTML=`<div>${esc(s.n)}<small style="color:${COL[s.h]}">${T[lang].houses[s.h]}</small></div>`;
+    if(++k>=steps){clearInterval(spin);spin=null;}
+  },matchMedia('(prefers-reduced-motion: reduce)').matches?1:90);
+};
+
+let left=600,running=false,tick=null;
+const show=()=>{const m=Math.floor(left/60),s=left%60;$('tm').textContent=`${m}:${String(s).padStart(2,'0')}`;
+  $('tm').classList.toggle('done',left===0);if(left===0)$('tm').textContent=T[lang].done;};
+$('tStart').onclick=()=>{
+  if(left===0)return;
+  running=!running;
+  if(running){tick=setInterval(()=>{left--;show();if(left<=0){clearInterval(tick);running=false;render();}},1000);}
+  else clearInterval(tick);
+  render();
+};
+$('tReset').onclick=()=>{clearInterval(tick);running=false;left=600;show();render();};
+
+load();render();show();
+}
+</script>
+</body>
+</html>
